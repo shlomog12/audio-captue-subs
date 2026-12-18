@@ -159,7 +159,6 @@
     <string name="update_checking">בודק…</string>
     <string name="update_up_to_date">יש לך את הגרסה העדכנית</string>
     <string name="update_check_failed">הבדיקה נכשלה. נסה שוב מאוחר יותר.</string>
-    <string name="update_found">גרסה %1$s זמינה</string>
     <string name="update_available_title">יש גרסה חדשה</string>
     <string name="action_update_now">עדכן עכשיו</string>
     <string name="action_try_again">נסה שוב</string>

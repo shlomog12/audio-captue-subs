@@ -43,6 +43,8 @@ import com.audiocapture.subs.tile.CaptionsTileService
 import com.audiocapture.subs.ui.MainViewModel
 import com.audiocapture.subs.ui.components.SectionCard
 import com.audiocapture.subs.ui.components.SubtitlePreview
+import com.audiocapture.subs.ui.components.UpdateBanner
+import com.audiocapture.subs.update.AppUpdate
 import com.audiocapture.subs.update.UpdateManager
 import com.audiocapture.subs.update.UpdateState
 import kotlin.math.roundToInt
@@ -53,6 +55,8 @@ fun AppearanceScreen(
     viewModel: MainViewModel,
     updateState: UpdateState,
     onCheckForUpdates: () -> Unit,
+    onUpdate: (AppUpdate) -> Unit,
+    onGrantInstallPermission: () -> Unit,
     onBack: () -> Unit,
 ) {
     Scaffold(
@@ -130,7 +134,7 @@ fun AppearanceScreen(
                 QuickSettingsCard()
             }
 
-            UpdatesCard(viewModel, updateState, onCheckForUpdates)
+            UpdatesCard(viewModel, updateState, onCheckForUpdates, onUpdate, onGrantInstallPermission)
         }
     }
 }
@@ -171,7 +175,13 @@ private fun QuickSettingsCard() {
 }
 
 @Composable
-private fun UpdatesCard(viewModel: MainViewModel, state: UpdateState, onCheck: () -> Unit) {
+private fun UpdatesCard(
+    viewModel: MainViewModel,
+    state: UpdateState,
+    onCheck: () -> Unit,
+    onUpdate: (AppUpdate) -> Unit,
+    onGrantInstallPermission: () -> Unit,
+) {
     SectionCard(title = stringResource(R.string.section_updates)) {
         Text(
             stringResource(R.string.label_current_version, UpdateManager.currentVersionName),
@@ -193,13 +203,18 @@ private fun UpdatesCard(viewModel: MainViewModel, state: UpdateState, onCheck: (
                     UpdateState.Checking -> stringResource(R.string.update_checking)
                     UpdateState.UpToDate -> stringResource(R.string.update_up_to_date)
                     is UpdateState.Failed -> if (state.update == null) stringResource(R.string.update_check_failed) else ""
-                    is UpdateState.Available -> stringResource(R.string.update_found, state.update.versionName)
                     else -> ""
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        UpdateBanner(
+            state = state,
+            onUpdate = onUpdate,
+            onGrantInstallPermission = onGrantInstallPermission,
+            modifier = Modifier.padding(top = 12.dp),
+        )
     }
 }
 

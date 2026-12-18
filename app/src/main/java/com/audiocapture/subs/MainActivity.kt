@@ -171,18 +171,19 @@ class MainActivity : ComponentActivity() {
                     onOpenHistory = { navController.navigate(Routes.HISTORY) },
                     updateState = updateState,
                     onUpdate = { UpdateManager.downloadAndInstall(this@MainActivity, it) },
-                    onGrantInstallPermission = {
-                        installPermissionLauncher.launch(
-                            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
-                        )
-                    },
+                    onGrantInstallPermission = ::requestInstallPermission,
                 )
             }
             composable(Routes.PROVIDER) { ProviderScreen(viewModel) { navController.popBackStack() } }
             composable(Routes.APPEARANCE) {
-                AppearanceScreen(viewModel, updateState, onCheckForUpdates = UpdateManager::check) {
-                    navController.popBackStack()
-                }
+                AppearanceScreen(
+                    viewModel = viewModel,
+                    updateState = updateState,
+                    onCheckForUpdates = UpdateManager::check,
+                    onUpdate = { UpdateManager.downloadAndInstall(this@MainActivity, it) },
+                    onGrantInstallPermission = ::requestInstallPermission,
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable(Routes.HISTORY) { HistoryScreen(viewModel) { navController.popBackStack() } }
         }
@@ -286,5 +287,11 @@ class MainActivity : ComponentActivity() {
         const val ACTION_START_CAPTURE = "com.audiocapture.subs.action.START_CAPTURE"
         const val ACTION_OPEN_PROVIDER = "com.audiocapture.subs.action.OPEN_PROVIDER"
         const val ACTION_SHOW_UPDATE = "com.audiocapture.subs.action.SHOW_UPDATE"
+    }
+
+    private fun requestInstallPermission() {
+        installPermissionLauncher.launch(
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+        )
     }
 }

@@ -41,6 +41,9 @@ class UpdateRepository(
     companion object {
         const val APK_ASSET_NAME = "live-subs.apk"
 
+        /** CI titles releases "Live Subs <versionName>"; the app shows only the version. */
+        private const val RELEASE_TITLE_PREFIX = "Live Subs "
+
         internal fun parseRelease(payload: String): AppUpdate? = try {
             val json = JSONObject(payload)
             val versionCode = parseVersionCode(json.optString("tag_name"))
@@ -53,7 +56,8 @@ class UpdateRepository(
             } else {
                 AppUpdate(
                     versionCode = versionCode,
-                    versionName = json.optString("name").ifBlank { json.optString("tag_name") },
+                    versionName = json.optString("name").removePrefix(RELEASE_TITLE_PREFIX)
+                        .ifBlank { json.optString("tag_name") },
                     notes = json.optString("body").trim(),
                     downloadUrl = apk.getString("browser_download_url"),
                     sizeBytes = apk.optLong("size"),

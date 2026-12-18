@@ -22,7 +22,7 @@ class UpdateRepositoryTest {
     fun `parses version, notes and the apk asset`() {
         val update = UpdateRepository.parseRelease(release)!!
         assertEquals(142, update.versionCode)
-        assertEquals("Live Subs 0.3.42", update.versionName)
+        assertEquals("0.3.42", update.versionName)
         assertEquals("Faster subtitles", update.notes)
         assertEquals("https://example.com/live-subs.apk", update.downloadUrl)
         assertEquals(38_668_546L, update.sizeBytes)
