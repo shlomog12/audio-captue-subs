@@ -44,9 +44,11 @@ other apps' audio ──► AudioPlaybackCapture (Android 10+)
 
 ## Installing on a phone
 
-1. Every push runs the **Android build** GitHub Actions workflow. Open the run, then
-   download the `live-subs-debug-apk` artifact.
-2. Copy `app-debug.apk` to the phone and open it. Allow installing from unknown sources if asked.
+1. On the phone, while signed in to GitHub, open
+   <https://github.com/shlomog12/audio-captue-subs/releases/download/latest/live-subs.apk>.
+   Every push rebuilds the app and replaces this release, so the link always points to the newest build.
+2. Open the downloaded `live-subs.apk`. Allow installing from unknown sources if asked.
+   Builds share one signing key, so a newer APK installs as an update over the old one.
 3. Open the app, enter an API key, choose the languages, and tap **Start subtitles**.
 4. Grant the permissions. When Android asks what to share, choose **entire screen**.
 5. Switch to any app that plays audio. Subtitles appear in the floating window.

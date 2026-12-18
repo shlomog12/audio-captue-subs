@@ -9,3 +9,5 @@ captures/
 .cxx/
 *.keystore
 *.jks
+# Shared debug signing key so CI builds can be installed over each other.
+!app/debug.keystore
