@@ -58,9 +58,10 @@ other apps' audio ──► AudioPlaybackCapture (Android 10+), 16 kHz mono PCM,
 
 ## Installing on a phone
 
-1. On the phone, while signed in to GitHub, open
-   <https://github.com/shlomog12/audio-captue-subs/releases/download/latest/live-subs.apk>.
-   Every push rebuilds the app and replaces this release, so the link always points to the newest build.
+1. On the phone, open
+   <https://github.com/shlomog12/audio-captue-subs/releases/latest/download/live-subs.apk>.
+   Every push to `main` publishes a new release, so the link always points to the newest build.
+   After the first install, the app checks for updates itself and installs them with one tap.
 2. Open the downloaded `live-subs.apk`. Allow installing from unknown sources if asked.
    Builds share one signing key, so a newer APK installs as an update over the old one.
 3. Follow the short setup: pick a transcription service, create and paste a key, choose languages.

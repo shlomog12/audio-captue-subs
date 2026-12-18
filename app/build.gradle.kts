@@ -19,7 +19,7 @@ android {
         versionName = "0.3." + (ciVersionCode ?: "dev")
 
         // Public repository that holds only release APKs; the app checks it for updates.
-        buildConfigField("String", "UPDATE_REPOSITORY", "\"shlomog12/live-subs-releases\"")
+        buildConfigField("String", "UPDATE_REPOSITORY", "\"shlomog12/audio-captue-subs\"")
 
         ndk {
             // Phones are ARM; dropping the x86 emulator libraries saves ~35 MB of ML Kit natives.
