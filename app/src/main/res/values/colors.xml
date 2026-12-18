@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="overlay_background">#CC000000</color>
+    <color name="overlay_text_primary">#FFFFFFFF</color>
+    <color name="overlay_text_secondary">#FFBDBDBD</color>
+    <color name="launcher_background">#FF1E3A5F</color>
+</resources>

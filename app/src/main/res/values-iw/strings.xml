@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">כתוביות חיות</string>
+    <string name="intro">כתוביות חיות לכל אפליקציה: קולט את הסאונד שאפליקציות אחרות מנגנות, מתמלל ומתרגם אותו בחלון צף.</string>
+
+    <string name="label_source_language">שפת הדיבור</string>
+    <string name="label_target_language">תרגם ל</string>
+    <string name="label_api_key">מפתח API לתמלול</string>
+    <string name="label_api_base_url">כתובת API (תואמת OpenAI)</string>
+    <string name="label_model">מודל תמלול</string>
+    <string name="label_show_original">הצג את הטקסט המקורי מעל התרגום</string>
+    <string name="section_transcription">שירות תמלול</string>
+    <string name="hint_transcription">הדיבור נשלח ל-API תואם Whisper (OpenAI או Groq). התרגום מתבצע על המכשיר.</string>
+    <string name="hint_limitations">חלק מהאפליקציות חוסמות הקלטת סאונד (למשל שיחות וחלק משירותי הסטרימינג). כשתישאל, בחר לשתף את כל המסך.</string>
+
+    <string name="action_start">הפעל כתוביות</string>
+    <string name="action_stop">עצור</string>
+    <string name="action_close">סגור</string>
+
+    <string name="error_api_key_missing">יש להזין מפתח API</string>
+    <string name="error_overlay_permission">נדרשת הרשאה להצגה מעל אפליקציות אחרות</string>
+    <string name="error_audio_permission">נדרשת הרשאת אודיו כדי לקלוט סאונד מאפליקציות אחרות</string>
+    <string name="error_capture_permission">לא ניתנה הרשאה לקליטת הסאונד</string>
+
+    <string name="status_preparing_translation">מוריד מודל תרגום…</string>
+    <string name="status_translation_unavailable">התרגום לא זמין, מוצג המקור</string>
+    <string name="status_listening">● מאזין</string>
+    <string name="status_processing">● מעבד…</string>
+    <string name="status_error">שגיאה: %1$s</string>
+
+    <string name="notification_channel_name">כתוביות חיות</string>
+    <string name="notification_title">הכתוביות החיות פועלות</string>
+    <string name="notification_text">קולט סאונד מאפליקציות אחרות</string>
+</resources>
