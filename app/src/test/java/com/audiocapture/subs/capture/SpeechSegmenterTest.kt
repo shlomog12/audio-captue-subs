@@ -72,4 +72,12 @@ class SpeechSegmenterTest {
         assertEquals(1_000.0, SpeechSegmenter.rms(ShortArray(10) { 1_000 }), 0.001)
         assertEquals(0.0, SpeechSegmenter.rms(ShortArray(0)), 0.0)
     }
+
+    @Test
+    fun `reset drops a segment in progress`() {
+        val segmenter = segmenter()
+        repeat(4) { segmenter.accept(speech()) }
+        segmenter.reset()
+        assertNull(segmenter.flush())
+    }
 }

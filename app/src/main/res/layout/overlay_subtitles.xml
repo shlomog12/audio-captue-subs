@@ -1,56 +1,156 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+<!-- Window chrome is laid out left-to-right in every locale so the resize handle stays bottom-right;
+     the subtitle text itself follows the direction of its language. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="8dp"
-    android:background="@drawable/overlay_background"
-    android:orientation="vertical"
-    android:paddingHorizontal="12dp"
-    android:paddingTop="4dp"
-    android:paddingBottom="10dp">
+    android:layoutDirection="ltr">
 
     <LinearLayout
+        android:id="@+id/overlay_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:background="@drawable/overlay_background"
+        android:orientation="vertical"
+        android:paddingBottom="10dp">
 
-        <TextView
-            android:id="@+id/overlay_status"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/overlay_text_secondary"
-            android:textSize="12sp" />
+        <LinearLayout
+            android:id="@+id/overlay_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp">
 
-        <ImageButton
-            android:id="@+id/overlay_close"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/action_close"
-            android:src="@android:drawable/ic_menu_close_clear_cancel" />
+            <View
+                android:id="@+id/overlay_dot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/overlay_dot" />
+
+            <TextView
+                android:id="@+id/overlay_status"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/rubik"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textColor="@color/overlay_text_secondary"
+                android:textSize="12sp" />
+
+            <ImageButton
+                android:id="@+id/overlay_pause"
+                style="@style/OverlayButton"
+                android:contentDescription="@string/action_pause"
+                android:src="@drawable/ic_pause" />
+
+            <TextView
+                android:id="@+id/overlay_text_smaller"
+                style="@style/OverlayTextButton"
+                android:contentDescription="@string/action_text_smaller"
+                android:text="A−"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/overlay_text_larger"
+                style="@style/OverlayTextButton"
+                android:contentDescription="@string/action_text_larger"
+                android:text="A+"
+                android:textSize="15sp" />
+
+            <ImageButton
+                android:id="@+id/overlay_minimize"
+                style="@style/OverlayButton"
+                android:contentDescription="@string/action_minimize"
+                android:src="@drawable/ic_minimize" />
+
+            <ImageButton
+                android:id="@+id/overlay_close"
+                style="@style/OverlayButton"
+                android:contentDescription="@string/action_close"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/overlay_activity"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginHorizontal="12dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/overlay_accent"
+            android:visibility="invisible" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/overlay_text_area"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingTop="4dp">
+
+                <TextView
+                    android:id="@+id/overlay_original"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/rubik"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/overlay_text_secondary"
+                    android:textDirection="firstStrong"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/overlay_translation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/rubik"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/overlay_text_primary"
+                    android:textDirection="firstStrong" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/overlay_resize"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="bottom|end"
+                android:alpha="0.45"
+                android:contentDescription="@string/action_resize"
+                android:padding="4dp"
+                android:src="@drawable/ic_resize" />
+        </FrameLayout>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/overlay_original"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textAlignment="viewStart"
-        android:textColor="@color/overlay_text_secondary"
-        android:textDirection="firstStrong"
-        android:textSize="14sp" />
+    <FrameLayout
+        android:id="@+id/overlay_bubble"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/overlay_bubble"
+        android:contentDescription="@string/action_expand"
+        android:visibility="gone">
 
-    <TextView
-        android:id="@+id/overlay_translation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textAlignment="viewStart"
-        android:textColor="@color/overlay_text_primary"
-        android:textDirection="firstStrong"
-        android:textSize="18sp"
-        android:textStyle="bold" />
-</LinearLayout>
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_subtitles" />
+
+        <View
+            android:id="@+id/overlay_bubble_dot"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="6dp"
+            android:background="@drawable/overlay_dot" />
+    </FrameLayout>
+</FrameLayout>

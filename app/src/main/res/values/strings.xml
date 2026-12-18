@@ -1,34 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Live Subs</string>
-    <string name="intro">Live subtitles for any app: captures the audio other apps play, transcribes it and translates it in a floating window.</string>
 
-    <string name="label_source_language">Spoken language</string>
-    <string name="label_target_language">Translate to</string>
-    <string name="label_api_key">Transcription API key</string>
-    <string name="label_api_base_url">API base URL (OpenAI-compatible)</string>
-    <string name="label_model">Transcription model</string>
-    <string name="label_show_original">Show original text above the translation</string>
-    <string name="section_transcription">Transcription service</string>
-    <string name="hint_transcription">Speech is sent to a Whisper-compatible API. Works with OpenAI or Groq. Translation runs on the device.</string>
-    <string name="hint_limitations">Some apps block audio capture (for example, calls and some streaming apps). When asked, choose to share the entire screen.</string>
+    <!-- Home -->
+    <string name="home_hint">Tap to show live subtitles over any app</string>
+    <string name="badge_live">LIVE</string>
+    <string name="label_source_language">From</string>
+    <string name="label_target_language">To</string>
+    <string name="label_transcription_service">Transcription service</string>
+    <string name="hint_limitations">Calls and some streaming apps block audio capture, so no subtitles will appear for them.</string>
 
-    <string name="action_start">Start subtitles</string>
+    <!-- Permissions -->
+    <string name="permissions_title">Permissions</string>
+    <string name="permissions_intro">Live Subs needs these to show subtitles over other apps.</string>
+    <string name="permission_overlay_name">Display over other apps</string>
+    <string name="permission_audio_name">Capture app audio</string>
+    <string name="permission_notifications_name">Notifications</string>
+    <string name="permission_granted">Granted</string>
+    <string name="permission_overlay_title">Show subtitles on top</string>
+    <string name="permission_overlay_body">To show subtitles over YouTube or any other app, Live Subs needs permission to display over other apps. On the next screen, turn on the switch next to Live Subs, then come back.</string>
+    <string name="permission_audio_title">Hear what apps play</string>
+    <string name="permission_audio_body">Android calls this the \"microphone\" permission, but Live Subs only captures the sound that apps play, never your voice.</string>
+    <string name="permission_notifications_title">Stay in control</string>
+    <string name="permission_notifications_body">A notification shows while subtitles are on, with buttons to pause or stop them.</string>
+    <string name="permission_share_title">Choose \"Entire screen\"</string>
+    <string name="permission_share_body">Android will ask what to share. Choose \"Entire screen\" so Live Subs can hear every app. Nothing on your screen is recorded or sent; only the audio is used.</string>
+    <string name="share_sketch_title">Share with Live Subs?</string>
+    <string name="share_sketch_one_app">A single app</string>
+    <string name="share_sketch_entire_screen">Entire screen ✓</string>
+
+    <!-- Provider -->
+    <string name="title_transcription_service">Transcription service</string>
+    <string name="provider_intro">Speech is turned into text by an online service you choose. Translation then runs on your phone.</string>
+    <string name="provider_custom">Custom</string>
+    <string name="provider_desc_groq">Fast Whisper, generous free tier</string>
+    <string name="provider_desc_openai">Accurate, pay per minute</string>
+    <string name="provider_desc_gemini">Google\'s AI, free tier available</string>
+    <string name="provider_desc_deepgram">Real-time, lowest delay</string>
+    <string name="provider_desc_elevenlabs">Scribe, high accuracy</string>
+    <string name="provider_desc_custom">Any OpenAI-compatible server</string>
+    <string name="provider_streaming_note">Real-time: subtitles appear while people are still speaking.</string>
+    <string name="provider_needs_key">Add an API key to start</string>
+    <string name="tag_free">Free tier</string>
+    <string name="tag_realtime">Real-time</string>
+    <string name="tag_recommended_hebrew">Best for Hebrew</string>
+    <string name="section_model">Model</string>
+    <string name="section_api_key">API key</string>
+    <string name="section_endpoint">Server address</string>
+    <string name="model_other">Other model…</string>
+    <string name="label_model_name">Model name</string>
+    <string name="label_api_key">API key</string>
+    <string name="label_api_base_url">API base URL</string>
+    <string name="hint_custom_endpoint">An OpenAI-compatible server that offers /audio/transcriptions</string>
+    <string name="hint_create_key">Tap \"Create key\", sign in to %1$s, create a new key, copy it and come back to tap \"Paste\".</string>
+    <string name="warning_key_prefix">%1$s keys usually start with \"%2$s\". Check that this key is for %1$s.</string>
+    <string name="action_paste">Paste</string>
+    <string name="action_create_key">Create key</string>
+    <string name="action_show_key">Show key</string>
+    <string name="action_hide_key">Hide key</string>
+    <string name="action_test_connection">Test</string>
+    <string name="action_view_pricing">%1$s pricing</string>
+    <string name="connection_unchecked">Not tested yet</string>
+    <string name="connection_testing">Testing…</string>
+    <string name="connection_ok">Connected</string>
+
+    <!-- Appearance -->
+    <string name="title_appearance">Subtitles</string>
+    <string name="section_subtitle_style">Style</string>
+    <string name="label_overlay_theme">Background</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_translucent">See-through</string>
+    <string name="theme_outline">Text only</string>
+    <string name="label_text_size">Text size: %1$d</string>
+    <string name="label_show_original">Show the original above the translation</string>
+    <string name="section_behavior">Behavior</string>
+    <string name="label_compact_when_quiet">Shrink to a bubble when quiet</string>
+    <string name="hint_compact_when_quiet">Subtitles disappear after a few seconds of silence</string>
+    <string name="label_save_history">Save subtitle history</string>
+    <string name="hint_save_history">Kept only on this phone</string>
+    <string name="section_quick_settings">Quick Settings</string>
+    <string name="hint_quick_settings">Add a tile to the notification shade to turn subtitles on and off without opening the app.</string>
+    <string name="action_add_tile">Add tile</string>
+    <string name="preview_original">שלום, מה שלומך היום?</string>
+    <string name="preview_translation">Hello, how are you today?</string>
+
+    <!-- History -->
+    <string name="title_history">History</string>
+    <string name="history_empty_title">No subtitles yet</string>
+    <string name="history_empty_body">Subtitles you watch will be saved here, so you can copy or share them later.</string>
+    <string name="dialog_clear_history_title">Delete all history?</string>
+    <string name="dialog_clear_history_body">This permanently deletes every saved subtitle.</string>
+    <string name="action_clear_history">Delete history</string>
+    <string name="action_share">Share</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_delete">Delete</string>
+    <string name="copied">Copied</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Subtitles for everything you watch</string>
+    <string name="onboarding_welcome_body">Live Subs listens to the sound of any app, writes down what is said and translates it in a small floating window.</string>
+    <string name="onboarding_provider_title">Pick a transcription service</string>
+    <string name="onboarding_languages_title">Choose your languages</string>
+    <string name="onboarding_languages_body">You can change them any time from the home screen.</string>
+
+    <!-- Common actions -->
+    <string name="action_start">Start</string>
     <string name="action_stop">Stop</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_pause_resume">Pause / resume</string>
     <string name="action_close">Close</string>
+    <string name="action_minimize">Minimize</string>
+    <string name="action_expand">Show subtitles</string>
+    <string name="action_resize">Resize</string>
+    <string name="action_text_smaller">Smaller text</string>
+    <string name="action_text_larger">Larger text</string>
+    <string name="action_swap_languages">Swap languages</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_back">Back</string>
+    <string name="action_next">Next</string>
+    <string name="action_get_started">Get started</string>
+    <string name="action_cancel">Cancel</string>
 
-    <string name="error_api_key_missing">Enter an API key first</string>
+    <!-- Errors -->
+    <string name="error_api_key_missing">Set up a transcription service first</string>
     <string name="error_overlay_permission">Permission to display over other apps is required</string>
     <string name="error_audio_permission">Audio permission is required to capture other apps\' sound</string>
     <string name="error_capture_permission">Audio capture was not allowed</string>
+    <string name="error_invalid_key">The API key is not valid. Tap to fix.</string>
+    <string name="error_quota">Usage limit reached. Wait a little or check your plan.</string>
+    <string name="error_model_not_found">This model is not available. Tap to choose another.</string>
+    <string name="error_network">No internet connection</string>
+    <string name="error_server">The service is having trouble. Retrying…</string>
+    <string name="error_unknown">Something went wrong: %1$s</string>
 
+    <!-- Overlay status -->
     <string name="status_preparing_translation">Downloading translation model…</string>
-    <string name="status_translation_unavailable">Translation unavailable, showing original</string>
-    <string name="status_listening">● Listening</string>
-    <string name="status_processing">● Processing…</string>
-    <string name="status_error">Error: %1$s</string>
+    <string name="status_translation_unavailable">Translation unavailable, showing the original</string>
+    <string name="status_listening">Listening</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_no_audio">No sound. This app may block audio capture.</string>
 
+    <!-- Notification and tile -->
     <string name="notification_channel_name">Live subtitles</string>
     <string name="notification_title">Live subtitles are on</string>
     <string name="notification_text">Capturing audio from other apps</string>
+    <string name="tile_on">On</string>
+    <string name="tile_off">Off</string>
 </resources>

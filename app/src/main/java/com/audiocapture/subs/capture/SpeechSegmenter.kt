@@ -58,6 +58,15 @@ class SpeechSegmenter(
         return if (closedBySilence || closedByLength) finishSegment() else null
     }
 
+    /** Drops any buffered audio, e.g. while capture is paused. */
+    fun reset() {
+        buffer.clear()
+        clearPreRoll()
+        inSpeech = false
+        speechSamples = 0
+        trailingSilenceSamples = 0
+    }
+
     /** Returns whatever speech is buffered (e.g. when capture stops), or null. */
     fun flush(): ShortArray? = if (inSpeech) finishSegment() else null
 

@@ -8,53 +8,75 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.EditText
-import android.widget.Spinner
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.audiocapture.subs.capture.AudioCaptureService
-import com.audiocapture.subs.language.Language
-import com.audiocapture.subs.language.SupportedLanguages
-import com.audiocapture.subs.settings.AppSettings
-import com.google.android.material.materialswitch.MaterialSwitch
-import kotlinx.coroutines.launch
+import com.audiocapture.subs.ui.MainViewModel
+import com.audiocapture.subs.ui.PermissionStatus
+import com.audiocapture.subs.ui.PermissionStep
+import com.audiocapture.subs.ui.components.PermissionDialog
+import com.audiocapture.subs.ui.screens.AppearanceScreen
+import com.audiocapture.subs.ui.screens.HistoryScreen
+import com.audiocapture.subs.ui.screens.HomeScreen
+import com.audiocapture.subs.ui.screens.OnboardingScreen
+import com.audiocapture.subs.ui.screens.ProviderScreen
+import com.audiocapture.subs.ui.theme.LiveSubsTheme
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
 
-    private lateinit var settings: AppSettings
-    private lateinit var sourceSpinner: Spinner
-    private lateinit var targetSpinner: Spinner
-    private lateinit var apiKeyInput: EditText
-    private lateinit var baseUrlInput: EditText
-    private lateinit var modelInput: EditText
-    private lateinit var showOriginalSwitch: MaterialSwitch
-    private lateinit var toggleButton: Button
+    private val viewModel: MainViewModel by viewModels()
 
-    private val languages: List<Language> = SupportedLanguages.all
+    private var permissions by mutableStateOf(PermissionStatus(overlay = false, audio = false, notifications = false))
+    private var pendingDialog by mutableStateOf<PermissionStep?>(null)
+    private var navigationRequest by mutableStateOf<String?>(null)
+
+    /** True while walking through the permissions as part of pressing "Start". */
+    private var startingCapture = false
 
     private val overlayPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (Settings.canDrawOverlays(this)) startCaptureFlow() else toast(R.string.error_overlay_permission)
+            refreshPermissions()
+            if (!permissions.overlay) toast(R.string.error_overlay_permission) else continueStartIfPending()
         }
 
-    private val runtimePermissionsLauncher =
+    private val audioPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+            refreshPermissions()
             if (results[Manifest.permission.RECORD_AUDIO] == true) {
-                startCaptureFlow()
+                continueStartIfPending()
             } else {
+                startingCapture = false
+                if (!shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+                    // Permanently denied: only the system settings can grant it now.
+                    openAppSettings()
+                }
                 toast(R.string.error_audio_permission)
             }
         }
 
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { refreshPermissions() }
+
     private val screenCaptureLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            startingCapture = false
             val data = result.data
             if (result.resultCode == RESULT_OK && data != null) {
                 ContextCompat.startForegroundService(
@@ -66,97 +88,180 @@ class MainActivity : AppCompatActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        settings = AppSettings(this)
+        refreshPermissions()
+        setContent {
+            LiveSubsTheme { AppContent() }
+        }
+        handleIntent(intent)
+    }
 
-        sourceSpinner = findViewById(R.id.source_language)
-        targetSpinner = findViewById(R.id.target_language)
-        apiKeyInput = findViewById(R.id.api_key)
-        baseUrlInput = findViewById(R.id.api_base_url)
-        modelInput = findViewById(R.id.transcription_model)
-        showOriginalSwitch = findViewById(R.id.show_original)
-        toggleButton = findViewById(R.id.toggle_capture)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
 
-        bindSettings()
-        toggleButton.setOnClickListener {
-            if (AudioCaptureService.running.value) {
-                startService(AudioCaptureService.stopIntent(this))
-            } else {
-                saveSettings()
-                startCaptureFlow()
+    override fun onResume() {
+        super.onResume()
+        refreshPermissions()
+        viewModel.refreshFromStorage()
+    }
+
+    @Composable
+    private fun AppContent() {
+        val navController = rememberNavController()
+        val running by AudioCaptureService.running.collectAsStateWithLifecycle()
+        val paused by AudioCaptureService.paused.collectAsStateWithLifecycle()
+
+        LaunchedEffect(navigationRequest) {
+            navigationRequest?.let { route ->
+                navController.navigate(route) { launchSingleTop = true }
+                navigationRequest = null
             }
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                AudioCaptureService.running.collect { running ->
-                    toggleButton.setText(if (running) R.string.action_stop else R.string.action_start)
+        NavHost(
+            navController = navController,
+            startDestination = if (viewModel.onboardingCompleted) Routes.HOME else Routes.ONBOARDING,
+            enterTransition = {
+                slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start) + fadeIn()
+            },
+            exitTransition = { fadeOut() },
+            popEnterTransition = { fadeIn() },
+            popExitTransition = {
+                slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End) + fadeOut()
+            },
+        ) {
+            composable(Routes.ONBOARDING) {
+                OnboardingScreen(viewModel) {
+                    viewModel.completeOnboarding()
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.ONBOARDING) { inclusive = true }
+                    }
                 }
             }
-        }
-    }
-
-    override fun onPause() {
-        saveSettings()
-        super.onPause()
-    }
-
-    private fun bindSettings() {
-        val names = languages.map { it.displayName() }
-        listOf(sourceSpinner, targetSpinner).forEach { spinner ->
-            spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, names).apply {
-                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            composable(Routes.HOME) {
+                HomeScreen(
+                    viewModel = viewModel,
+                    running = running,
+                    paused = paused,
+                    permissions = permissions,
+                    onStartStop = {
+                        if (running) startService(AudioCaptureService.stopIntent(this@MainActivity))
+                        else startCaptureFlow()
+                    },
+                    onPauseToggle = { startService(AudioCaptureService.togglePauseIntent(this@MainActivity)) },
+                    onRequestPermission = { step ->
+                        startingCapture = false
+                        pendingDialog = step
+                    },
+                    onOpenProvider = { navController.navigate(Routes.PROVIDER) },
+                    onOpenAppearance = { navController.navigate(Routes.APPEARANCE) },
+                    onOpenHistory = { navController.navigate(Routes.HISTORY) },
+                )
             }
+            composable(Routes.PROVIDER) { ProviderScreen(viewModel) { navController.popBackStack() } }
+            composable(Routes.APPEARANCE) { AppearanceScreen(viewModel) { navController.popBackStack() } }
+            composable(Routes.HISTORY) { HistoryScreen(viewModel) { navController.popBackStack() } }
         }
-        sourceSpinner.setSelection(languages.indexOf(settings.sourceLanguage))
-        targetSpinner.setSelection(languages.indexOf(settings.targetLanguage))
-        apiKeyInput.setText(settings.apiKey)
-        baseUrlInput.setText(settings.apiBaseUrl)
-        modelInput.setText(settings.transcriptionModel)
-        showOriginalSwitch.isChecked = settings.showOriginalText
+
+        pendingDialog?.let { step ->
+            PermissionDialog(
+                step = step,
+                onConfirm = { onDialogConfirmed(step) },
+                onDismiss = {
+                    pendingDialog = null
+                    startingCapture = false
+                },
+            )
+        }
     }
 
-    private fun saveSettings() {
-        settings.sourceLanguage = languages[sourceSpinner.selectedItemPosition]
-        settings.targetLanguage = languages[targetSpinner.selectedItemPosition]
-        settings.apiKey = apiKeyInput.text.toString()
-        settings.apiBaseUrl = baseUrlInput.text.toString()
-        settings.transcriptionModel = modelInput.text.toString()
-        settings.showOriginalText = showOriginalSwitch.isChecked
+    private fun handleIntent(intent: Intent?) {
+        when (intent?.action) {
+            ACTION_START_CAPTURE -> if (!AudioCaptureService.running.value) startCaptureFlow()
+            ACTION_OPEN_PROVIDER -> navigationRequest = Routes.PROVIDER
+        }
     }
 
-    /** Walks through each prerequisite in turn; every permission callback re-enters here. */
+    /** Walks through each prerequisite in turn; every permission result re-enters here. */
     private fun startCaptureFlow() {
-        if (settings.apiKey.isBlank()) {
-            apiKeyInput.error = getString(R.string.error_api_key_missing)
-            apiKeyInput.requestFocus()
+        if (!viewModel.isProviderReady) {
+            toast(R.string.error_api_key_missing)
+            navigationRequest = Routes.PROVIDER
             return
         }
-        if (!Settings.canDrawOverlays(this)) {
-            overlayPermissionLauncher.launch(
+        startingCapture = true
+        refreshPermissions()
+        pendingDialog = when {
+            !permissions.overlay -> PermissionStep.OVERLAY
+            !permissions.audio -> PermissionStep.AUDIO
+            !viewModel.screenShareHintSeen -> PermissionStep.SCREEN_SHARE
+            else -> null
+        }
+        if (pendingDialog == null) launchScreenCapture()
+    }
+
+    private fun continueStartIfPending() {
+        if (startingCapture) startCaptureFlow()
+    }
+
+    private fun onDialogConfirmed(step: PermissionStep) {
+        pendingDialog = null
+        when (step) {
+            PermissionStep.OVERLAY -> overlayPermissionLauncher.launch(
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
             )
-            return
+            PermissionStep.AUDIO -> audioPermissionLauncher.launch(audioPermissions())
+            PermissionStep.NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            PermissionStep.SCREEN_SHARE -> {
+                viewModel.markScreenShareHintSeen()
+                launchScreenCapture()
+            }
         }
-        val missing = requiredRuntimePermissions().filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
-        }
-        if (Manifest.permission.RECORD_AUDIO in missing) {
-            runtimePermissionsLauncher.launch(missing.toTypedArray())
-            return
-        }
+    }
+
+    private fun launchScreenCapture() {
         val projectionManager = getSystemService(MediaProjectionManager::class.java)
         screenCaptureLauncher.launch(projectionManager.createScreenCaptureIntent())
     }
 
-    private fun requiredRuntimePermissions(): List<String> = buildList {
+    private fun audioPermissions(): Array<String> = buildList {
         add(Manifest.permission.RECORD_AUDIO)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            add(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+    }.toTypedArray()
+
+    private fun refreshPermissions() {
+        permissions = PermissionStatus(
+            overlay = Settings.canDrawOverlays(this),
+            audio = isGranted(Manifest.permission.RECORD_AUDIO),
+            notifications = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                isGranted(Manifest.permission.POST_NOTIFICATIONS),
+        )
     }
 
-    private fun toast(messageRes: Int) =
-        Toast.makeText(this, messageRes, Toast.LENGTH_LONG).show()
+    private fun isGranted(permission: String) =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun openAppSettings() {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    }
+
+    private fun toast(messageRes: Int) = Toast.makeText(this, messageRes, Toast.LENGTH_LONG).show()
+
+    private object Routes {
+        const val ONBOARDING = "onboarding"
+        const val HOME = "home"
+        const val PROVIDER = "provider"
+        const val APPEARANCE = "appearance"
+        const val HISTORY = "history"
+    }
+
+    companion object {
+        const val ACTION_START_CAPTURE = "com.audiocapture.subs.action.START_CAPTURE"
+        const val ACTION_OPEN_PROVIDER = "com.audiocapture.subs.action.OPEN_PROVIDER"
+    }
 }

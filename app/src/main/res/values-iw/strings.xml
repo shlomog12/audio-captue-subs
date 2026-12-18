@@ -1,34 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">כתוביות חיות</string>
-    <string name="intro">כתוביות חיות לכל אפליקציה: קולט את הסאונד שאפליקציות אחרות מנגנות, מתמלל ומתרגם אותו בחלון צף.</string>
 
-    <string name="label_source_language">שפת הדיבור</string>
-    <string name="label_target_language">תרגם ל</string>
-    <string name="label_api_key">מפתח API לתמלול</string>
-    <string name="label_api_base_url">כתובת API (תואמת OpenAI)</string>
-    <string name="label_model">מודל תמלול</string>
-    <string name="label_show_original">הצג את הטקסט המקורי מעל התרגום</string>
-    <string name="section_transcription">שירות תמלול</string>
-    <string name="hint_transcription">הדיבור נשלח ל-API תואם Whisper (OpenAI או Groq). התרגום מתבצע על המכשיר.</string>
-    <string name="hint_limitations">חלק מהאפליקציות חוסמות הקלטת סאונד (למשל שיחות וחלק משירותי הסטרימינג). כשתישאל, בחר לשתף את כל המסך.</string>
+    <!-- Home -->
+    <string name="home_hint">הקש כדי להציג כתוביות חיות מעל כל אפליקציה</string>
+    <string name="badge_live">בשידור</string>
+    <string name="label_source_language">מ־</string>
+    <string name="label_target_language">אל</string>
+    <string name="label_transcription_service">שירות תמלול</string>
+    <string name="hint_limitations">שיחות וחלק מאפליקציות הסטרימינג חוסמות קליטת סאונד, ולכן לא יוצגו בהן כתוביות.</string>
 
-    <string name="action_start">הפעל כתוביות</string>
-    <string name="action_stop">עצור</string>
-    <string name="action_close">סגור</string>
+    <!-- Permissions -->
+    <string name="permissions_title">הרשאות</string>
+    <string name="permissions_intro">ההרשאות האלה נחוצות כדי להציג כתוביות מעל אפליקציות אחרות.</string>
+    <string name="permission_overlay_name">הצגה מעל אפליקציות אחרות</string>
+    <string name="permission_audio_name">קליטת הסאונד של אפליקציות</string>
+    <string name="permission_notifications_name">התראות</string>
+    <string name="permission_granted">ניתנה</string>
+    <string name="permission_overlay_title">כתוביות מעל הכול</string>
+    <string name="permission_overlay_body">כדי שהכתוביות יופיעו מעל יוטיוב או כל אפליקציה אחרת, צריך לאשר הצגה מעל אפליקציות אחרות. במסך הבא מפעילים את המתג ליד \"כתוביות חיות\" וחוזרים לכאן.</string>
+    <string name="permission_audio_title">לשמוע מה שהאפליקציות מנגנות</string>
+    <string name="permission_audio_body">אנדרואיד קורא להרשאה הזו \"מיקרופון\", אבל האפליקציה קולטת רק את הסאונד שאפליקציות מנגנות, אף פעם לא את הקול שלך.</string>
+    <string name="permission_notifications_title">שליטה מלאה</string>
+    <string name="permission_notifications_body">כשהכתוביות פועלות מוצגת התראה עם כפתורים להשהיה ולעצירה.</string>
+    <string name="permission_share_title">בוחרים \"כל המסך\"</string>
+    <string name="permission_share_body">אנדרואיד ישאל מה לשתף. בוחרים \"כל המסך\" כדי שהאפליקציה תשמע את כל האפליקציות. שום דבר מהמסך לא מוקלט ולא נשלח, רק הסאונד.</string>
+    <string name="share_sketch_title">לשתף עם כתוביות חיות?</string>
+    <string name="share_sketch_one_app">אפליקציה אחת</string>
+    <string name="share_sketch_entire_screen">כל המסך ✓</string>
 
-    <string name="error_api_key_missing">יש להזין מפתח API</string>
+    <!-- Provider -->
+    <string name="title_transcription_service">שירות תמלול</string>
+    <string name="provider_intro">הדיבור הופך לטקסט בשירות מקוון שתבחר. התרגום עצמו מתבצע על הפלאפון.</string>
+    <string name="provider_custom">מותאם אישית</string>
+    <string name="provider_desc_groq">Whisper מהיר, שימוש חינמי נדיב</string>
+    <string name="provider_desc_openai">מדויק, תשלום לפי דקה</string>
+    <string name="provider_desc_gemini">הבינה המלאכותית של גוגל, יש שימוש חינמי</string>
+    <string name="provider_desc_deepgram">בזמן אמת, ההשהיה הקצרה ביותר</string>
+    <string name="provider_desc_elevenlabs">Scribe, דיוק גבוה</string>
+    <string name="provider_desc_custom">כל שרת תואם OpenAI</string>
+    <string name="provider_streaming_note">בזמן אמת: הכתוביות מופיעות עוד בזמן שמדברים.</string>
+    <string name="provider_needs_key">צריך מפתח API כדי להתחיל</string>
+    <string name="tag_free">חינמי</string>
+    <string name="tag_realtime">זמן אמת</string>
+    <string name="tag_recommended_hebrew">מומלץ לעברית</string>
+    <string name="section_model">מודל</string>
+    <string name="section_api_key">מפתח API</string>
+    <string name="section_endpoint">כתובת השרת</string>
+    <string name="model_other">מודל אחר…</string>
+    <string name="label_model_name">שם המודל</string>
+    <string name="label_api_key">מפתח API</string>
+    <string name="label_api_base_url">כתובת API</string>
+    <string name="hint_custom_endpoint">שרת תואם OpenAI שמציע ‎/audio/transcriptions</string>
+    <string name="hint_create_key">לוחצים \"צור מפתח\", מתחברים ל־%1$s, יוצרים מפתח חדש, מעתיקים אותו, חוזרים לכאן ולוחצים \"הדבק\".</string>
+    <string name="warning_key_prefix">מפתחות של %1$s מתחילים בדרך כלל ב־\"%2$s\". כדאי לבדוק שהמפתח הזה שייך ל־%1$s.</string>
+    <string name="action_paste">הדבק</string>
+    <string name="action_create_key">צור מפתח</string>
+    <string name="action_show_key">הצג מפתח</string>
+    <string name="action_hide_key">הסתר מפתח</string>
+    <string name="action_test_connection">בדיקה</string>
+    <string name="action_view_pricing">מחירון %1$s</string>
+    <string name="connection_unchecked">עוד לא נבדק</string>
+    <string name="connection_testing">בודק…</string>
+    <string name="connection_ok">מחובר</string>
+
+    <!-- Appearance -->
+    <string name="title_appearance">כתוביות</string>
+    <string name="section_subtitle_style">עיצוב</string>
+    <string name="label_overlay_theme">רקע</string>
+    <string name="theme_dark">כהה</string>
+    <string name="theme_translucent">שקוף למחצה</string>
+    <string name="theme_outline">טקסט בלבד</string>
+    <string name="label_text_size">גודל טקסט: %1$d</string>
+    <string name="label_show_original">הצג את המקור מעל התרגום</string>
+    <string name="section_behavior">התנהגות</string>
+    <string name="label_compact_when_quiet">כיווץ לבועה כשיש שקט</string>
+    <string name="hint_compact_when_quiet">הכתוביות נעלמות אחרי כמה שניות של שקט</string>
+    <string name="label_save_history">שמירת היסטוריית כתוביות</string>
+    <string name="hint_save_history">נשמרת רק בפלאפון הזה</string>
+    <string name="section_quick_settings">הגדרות מהירות</string>
+    <string name="hint_quick_settings">הוספת אריח לווילון ההתראות מאפשרת להפעיל ולכבות כתוביות בלי לפתוח את האפליקציה.</string>
+    <string name="action_add_tile">הוסף אריח</string>
+    <string name="preview_original">שלום, מה שלומך היום?</string>
+    <string name="preview_translation">Hello, how are you today?</string>
+
+    <!-- History -->
+    <string name="title_history">היסטוריה</string>
+    <string name="history_empty_title">עוד אין כתוביות</string>
+    <string name="history_empty_body">הכתוביות שתצפה בהן יישמרו כאן, כדי שתוכל להעתיק או לשתף אותן אחר כך.</string>
+    <string name="dialog_clear_history_title">למחוק את כל ההיסטוריה?</string>
+    <string name="dialog_clear_history_body">כל הכתוביות השמורות יימחקו לצמיתות.</string>
+    <string name="action_clear_history">מחיקת היסטוריה</string>
+    <string name="action_share">שיתוף</string>
+    <string name="action_copy">העתקה</string>
+    <string name="action_delete">מחק</string>
+    <string name="copied">הועתק</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">כתוביות לכל מה שאתה צופה בו</string>
+    <string name="onboarding_welcome_body">האפליקציה מקשיבה לסאונד של כל אפליקציה, כותבת את מה שנאמר ומתרגמת אותו בחלון צף קטן.</string>
+    <string name="onboarding_provider_title">בוחרים שירות תמלול</string>
+    <string name="onboarding_languages_title">בוחרים שפות</string>
+    <string name="onboarding_languages_body">אפשר לשנות אותן בכל רגע ממסך הבית.</string>
+
+    <!-- Common actions -->
+    <string name="action_start">הפעלה</string>
+    <string name="action_stop">עצירה</string>
+    <string name="action_pause">השהיה</string>
+    <string name="action_resume">המשך</string>
+    <string name="action_pause_resume">השהיה / המשך</string>
+    <string name="action_close">סגירה</string>
+    <string name="action_minimize">מזעור</string>
+    <string name="action_expand">הצגת כתוביות</string>
+    <string name="action_resize">שינוי גודל</string>
+    <string name="action_text_smaller">טקסט קטן יותר</string>
+    <string name="action_text_larger">טקסט גדול יותר</string>
+    <string name="action_swap_languages">החלפת שפות</string>
+    <string name="action_allow">אישור</string>
+    <string name="action_continue">המשך</string>
+    <string name="action_not_now">לא עכשיו</string>
+    <string name="action_back">חזרה</string>
+    <string name="action_next">הבא</string>
+    <string name="action_get_started">יוצאים לדרך</string>
+    <string name="action_cancel">ביטול</string>
+
+    <!-- Errors -->
+    <string name="error_api_key_missing">קודם צריך להגדיר שירות תמלול</string>
     <string name="error_overlay_permission">נדרשת הרשאה להצגה מעל אפליקציות אחרות</string>
     <string name="error_audio_permission">נדרשת הרשאת אודיו כדי לקלוט סאונד מאפליקציות אחרות</string>
-    <string name="error_capture_permission">לא ניתנה הרשאה לקליטת הסאונד</string>
+    <string name="error_capture_permission">לא ניתן אישור לקליטת הסאונד</string>
+    <string name="error_invalid_key">מפתח ה־API לא תקין. הקש לתיקון.</string>
+    <string name="error_quota">הגעת למגבלת השימוש. כדאי לחכות קצת או לבדוק את החבילה.</string>
+    <string name="error_model_not_found">המודל הזה לא זמין. הקש כדי לבחור אחר.</string>
+    <string name="error_network">אין חיבור לאינטרנט</string>
+    <string name="error_server">יש תקלה בשירות. מנסה שוב…</string>
+    <string name="error_unknown">משהו השתבש: %1$s</string>
 
+    <!-- Overlay status -->
     <string name="status_preparing_translation">מוריד מודל תרגום…</string>
     <string name="status_translation_unavailable">התרגום לא זמין, מוצג המקור</string>
-    <string name="status_listening">● מאזין</string>
-    <string name="status_processing">● מעבד…</string>
-    <string name="status_error">שגיאה: %1$s</string>
+    <string name="status_listening">מאזין</string>
+    <string name="status_paused">מושהה</string>
+    <string name="status_no_audio">אין סאונד. ייתכן שהאפליקציה הזו חוסמת קליטת סאונד.</string>
 
+    <!-- Notification and tile -->
     <string name="notification_channel_name">כתוביות חיות</string>
     <string name="notification_title">הכתוביות החיות פועלות</string>
     <string name="notification_text">קולט סאונד מאפליקציות אחרות</string>
+    <string name="tile_on">פועל</string>
+    <string name="tile_off">כבוי</string>
 </resources>
