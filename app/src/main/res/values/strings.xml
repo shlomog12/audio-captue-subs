@@ -65,7 +65,7 @@
     <string name="connection_ok">Connected</string>
 
     <!-- Appearance -->
-    <string name="title_appearance">Subtitles</string>
+    <string name="title_appearance">Settings</string>
     <string name="section_subtitle_style">Style</string>
     <string name="label_overlay_theme">Background</string>
     <string name="theme_dark">Dark</string>
@@ -149,4 +149,25 @@
     <string name="notification_text">Capturing audio from other apps</string>
     <string name="tile_on">On</string>
     <string name="tile_off">Off</string>
+
+    <!-- Updates -->
+    <string name="section_updates">Updates</string>
+    <string name="label_current_version">Version %1$s</string>
+    <string name="label_auto_check_updates">Check for updates automatically</string>
+    <string name="hint_auto_check_updates">Every 12 hours; you get a notification when a new version is out</string>
+    <string name="action_check_updates">Check now</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You have the latest version</string>
+    <string name="update_check_failed">Could not check. Try again later.</string>
+    <string name="update_found">Version %1$s is available</string>
+    <string name="update_available_title">A new version is available</string>
+    <string name="action_update_now">Update now</string>
+    <string name="action_try_again">Try again</string>
+    <string name="update_needs_permission">Allow Live Subs to install its own updates. Turn on the switch on the next screen, then come back.</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_installing">Installing. Confirm on the next screen.</string>
+    <string name="update_failed">The download failed.</string>
+    <string name="update_channel_name">App updates</string>
+    <string name="update_notification_title">Live Subs update available</string>
+    <string name="update_notification_text">Version %1$s is ready. Tap to update.</string>
 </resources>

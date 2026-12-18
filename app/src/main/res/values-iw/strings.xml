@@ -65,7 +65,7 @@
     <string name="connection_ok">מחובר</string>
 
     <!-- Appearance -->
-    <string name="title_appearance">כתוביות</string>
+    <string name="title_appearance">הגדרות</string>
     <string name="section_subtitle_style">עיצוב</string>
     <string name="label_overlay_theme">רקע</string>
     <string name="theme_dark">כהה</string>
@@ -149,4 +149,25 @@
     <string name="notification_text">קולט סאונד מאפליקציות אחרות</string>
     <string name="tile_on">פועל</string>
     <string name="tile_off">כבוי</string>
+
+    <!-- Updates -->
+    <string name="section_updates">עדכונים</string>
+    <string name="label_current_version">גרסה %1$s</string>
+    <string name="label_auto_check_updates">בדיקת עדכונים אוטומטית</string>
+    <string name="hint_auto_check_updates">כל 12 שעות. כשיוצאת גרסה חדשה תקבל התראה</string>
+    <string name="action_check_updates">בדוק עכשיו</string>
+    <string name="update_checking">בודק…</string>
+    <string name="update_up_to_date">יש לך את הגרסה העדכנית</string>
+    <string name="update_check_failed">הבדיקה נכשלה. נסה שוב מאוחר יותר.</string>
+    <string name="update_found">גרסה %1$s זמינה</string>
+    <string name="update_available_title">יש גרסה חדשה</string>
+    <string name="action_update_now">עדכן עכשיו</string>
+    <string name="action_try_again">נסה שוב</string>
+    <string name="update_needs_permission">צריך לאשר לאפליקציה להתקין את העדכונים של עצמה. במסך הבא מפעילים את המתג וחוזרים לכאן.</string>
+    <string name="update_downloading">מוריד… %1$d%%</string>
+    <string name="update_installing">מתקין. מאשרים במסך הבא.</string>
+    <string name="update_failed">ההורדה נכשלה.</string>
+    <string name="update_channel_name">עדכוני אפליקציה</string>
+    <string name="update_notification_title">יש עדכון לכתוביות חיות</string>
+    <string name="update_notification_text">גרסה %1$s מוכנה. הקש לעדכון.</string>
 </resources>

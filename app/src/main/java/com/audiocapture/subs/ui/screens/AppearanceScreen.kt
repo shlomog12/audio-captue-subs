@@ -43,11 +43,18 @@ import com.audiocapture.subs.tile.CaptionsTileService
 import com.audiocapture.subs.ui.MainViewModel
 import com.audiocapture.subs.ui.components.SectionCard
 import com.audiocapture.subs.ui.components.SubtitlePreview
+import com.audiocapture.subs.update.UpdateManager
+import com.audiocapture.subs.update.UpdateState
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppearanceScreen(viewModel: MainViewModel, onBack: () -> Unit) {
+fun AppearanceScreen(
+    viewModel: MainViewModel,
+    updateState: UpdateState,
+    onCheckForUpdates: () -> Unit,
+    onBack: () -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -122,6 +129,8 @@ fun AppearanceScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 QuickSettingsCard()
             }
+
+            UpdatesCard(viewModel, updateState, onCheckForUpdates)
         }
     }
 }
@@ -157,6 +166,39 @@ private fun QuickSettingsCard() {
             Icon(Icons.Filled.AddBox, null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.action_add_tile))
+        }
+    }
+}
+
+@Composable
+private fun UpdatesCard(viewModel: MainViewModel, state: UpdateState, onCheck: () -> Unit) {
+    SectionCard(title = stringResource(R.string.section_updates)) {
+        Text(
+            stringResource(R.string.label_current_version, UpdateManager.currentVersionName),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        SwitchRow(
+            title = stringResource(R.string.label_auto_check_updates),
+            subtitle = stringResource(R.string.hint_auto_check_updates),
+            checked = viewModel.autoCheckUpdates,
+            onCheckedChange = viewModel::updateAutoCheckUpdates,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+            FilledTonalButton(onClick = onCheck, enabled = state !is UpdateState.Checking) {
+                Text(stringResource(R.string.action_check_updates))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = when (state) {
+                    UpdateState.Checking -> stringResource(R.string.update_checking)
+                    UpdateState.UpToDate -> stringResource(R.string.update_up_to_date)
+                    is UpdateState.Failed -> if (state.update == null) stringResource(R.string.update_check_failed) else ""
+                    is UpdateState.Available -> stringResource(R.string.update_found, state.update.versionName)
+                    else -> ""
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

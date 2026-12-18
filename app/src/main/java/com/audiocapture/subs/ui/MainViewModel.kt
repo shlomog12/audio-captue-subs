@@ -15,6 +15,7 @@ import com.audiocapture.subs.settings.AppSettings
 import com.audiocapture.subs.transcription.ErrorMessages
 import com.audiocapture.subs.transcription.TranscriberFactory
 import com.audiocapture.subs.transcription.TranscriptionException
+import com.audiocapture.subs.update.UpdateCheckWorker
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -57,6 +58,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var compactWhenQuiet by mutableStateOf(settings.compactWhenQuiet)
         private set
     var saveHistory by mutableStateOf(settings.saveHistory)
+        private set
+
+    var autoCheckUpdates by mutableStateOf(settings.autoCheckUpdates)
         private set
 
     var onboardingCompleted by mutableStateOf(settings.onboardingCompleted)
@@ -172,6 +176,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateSaveHistory(value: Boolean) {
         saveHistory = value
         settings.saveHistory = value
+    }
+
+    fun updateAutoCheckUpdates(value: Boolean) {
+        autoCheckUpdates = value
+        settings.autoCheckUpdates = value
+        UpdateCheckWorker.schedule(getApplication(), value)
     }
 
     /** Settings the overlay may have changed (text size buttons) while the app was in the background. */

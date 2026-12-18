@@ -134,6 +134,15 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
         set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
 
+    var autoCheckUpdates: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_UPDATES, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_UPDATES, value).apply()
+
+    /** Version code of the last update a notification was shown for, to notify only once. */
+    var lastNotifiedUpdate: Int
+        get() = prefs.getInt(KEY_LAST_NOTIFIED_UPDATE, 0)
+        set(value) = prefs.edit().putInt(KEY_LAST_NOTIFIED_UPDATE, value).apply()
+
     var screenShareHintSeen: Boolean
         get() = prefs.getBoolean(KEY_SHARE_HINT_SEEN, false)
         set(value) = prefs.edit().putBoolean(KEY_SHARE_HINT_SEEN, value).apply()
@@ -181,6 +190,8 @@ class AppSettings(context: Context) {
         private const val KEY_OVERLAY_WIDTH = "overlay_width"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
         private const val KEY_SHARE_HINT_SEEN = "share_hint_seen"
+        private const val KEY_AUTO_UPDATES = "auto_check_updates"
+        private const val KEY_LAST_NOTIFIED_UPDATE = "last_notified_update"
 
         private const val LEGACY_API_KEY = "api_key"
         private const val LEGACY_BASE_URL = "api_base_url"

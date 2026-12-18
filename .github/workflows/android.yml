@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # Public repository that serves updates to the installed app.
+  UPDATE_REPOSITORY: shlomog12/live-subs-releases
+  HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,6 +25,12 @@ jobs:
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v5
+
+      # Every build gets a higher version code than the last, so the app can tell it is newer.
+      - name: Compute version
+        run: |
+          echo "VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=0.3.$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
 
       - name: Unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
@@ -35,15 +46,27 @@ jobs:
           name: live-subs-debug-apk
           path: live-subs.apk
 
-      # Replaces the "latest" release so the download link never changes:
+      # Only main is released, so the phone only gets builds that were merged on purpose.
+      # Replaces the "latest" release so the manual download link never changes:
       # https://github.com/<owner>/<repo>/releases/download/latest/live-subs.apk
       - name: Publish latest release
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete latest --cleanup-tag --yes || true
           gh release create latest live-subs.apk \
             --target "$GITHUB_SHA" \
-            --title "Live Subs (latest build)" \
+            --title "Live Subs $VERSION_NAME" \
             --notes "Built from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}."
+
+      - name: Publish to the update channel
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.HAS_RELEASES_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          gh release create "v$VERSION_CODE" live-subs.apk \
+            --repo "$UPDATE_REPOSITORY" \
+            --title "Live Subs $VERSION_NAME" \
+            --notes "$(git log -1 --pretty=%s)" \
+            --latest

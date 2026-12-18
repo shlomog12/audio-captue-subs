@@ -38,6 +38,8 @@ import com.audiocapture.subs.ui.screens.HomeScreen
 import com.audiocapture.subs.ui.screens.OnboardingScreen
 import com.audiocapture.subs.ui.screens.ProviderScreen
 import com.audiocapture.subs.ui.theme.LiveSubsTheme
+import com.audiocapture.subs.update.UpdateCheckWorker
+import com.audiocapture.subs.update.UpdateManager
 
 class MainActivity : ComponentActivity() {
 
@@ -74,6 +76,11 @@ class MainActivity : ComponentActivity() {
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { refreshPermissions() }
 
+    private val installPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            UpdateManager.onInstallPermissionResult(this)
+        }
+
     private val screenCaptureLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             startingCapture = false
@@ -94,6 +101,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             LiveSubsTheme { AppContent() }
         }
+        UpdateCheckWorker.schedule(this, viewModel.autoCheckUpdates)
+        if (viewModel.autoCheckUpdates) UpdateManager.check()
         handleIntent(intent)
     }
 
@@ -113,6 +122,7 @@ class MainActivity : ComponentActivity() {
         val navController = rememberNavController()
         val running by AudioCaptureService.running.collectAsStateWithLifecycle()
         val paused by AudioCaptureService.paused.collectAsStateWithLifecycle()
+        val updateState by UpdateManager.state.collectAsStateWithLifecycle()
 
         LaunchedEffect(navigationRequest) {
             navigationRequest?.let { route ->
@@ -159,10 +169,21 @@ class MainActivity : ComponentActivity() {
                     onOpenProvider = { navController.navigate(Routes.PROVIDER) },
                     onOpenAppearance = { navController.navigate(Routes.APPEARANCE) },
                     onOpenHistory = { navController.navigate(Routes.HISTORY) },
+                    updateState = updateState,
+                    onUpdate = { UpdateManager.downloadAndInstall(this@MainActivity, it) },
+                    onGrantInstallPermission = {
+                        installPermissionLauncher.launch(
+                            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                        )
+                    },
                 )
             }
             composable(Routes.PROVIDER) { ProviderScreen(viewModel) { navController.popBackStack() } }
-            composable(Routes.APPEARANCE) { AppearanceScreen(viewModel) { navController.popBackStack() } }
+            composable(Routes.APPEARANCE) {
+                AppearanceScreen(viewModel, updateState, onCheckForUpdates = UpdateManager::check) {
+                    navController.popBackStack()
+                }
+            }
             composable(Routes.HISTORY) { HistoryScreen(viewModel) { navController.popBackStack() } }
         }
 
@@ -182,6 +203,7 @@ class MainActivity : ComponentActivity() {
         when (intent?.action) {
             ACTION_START_CAPTURE -> if (!AudioCaptureService.running.value) startCaptureFlow()
             ACTION_OPEN_PROVIDER -> navigationRequest = Routes.PROVIDER
+            ACTION_SHOW_UPDATE -> UpdateManager.check()
         }
     }
 
@@ -263,5 +285,6 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val ACTION_START_CAPTURE = "com.audiocapture.subs.action.START_CAPTURE"
         const val ACTION_OPEN_PROVIDER = "com.audiocapture.subs.action.OPEN_PROVIDER"
+        const val ACTION_SHOW_UPDATE = "com.audiocapture.subs.action.SHOW_UPDATE"
     }
 }

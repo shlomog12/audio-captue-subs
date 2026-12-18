@@ -13,8 +13,13 @@ android {
         // AudioPlaybackCapture (capturing other apps' audio) requires Android 10 / API 29.
         minSdk = 29
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        // CI sets VERSION_CODE so every published build is newer than the last one.
+        val ciVersionCode = System.getenv("VERSION_CODE")?.toIntOrNull()
+        versionCode = ciVersionCode ?: 1
+        versionName = "0.3." + (ciVersionCode ?: "dev")
+
+        // Public repository that holds only release APKs; the app checks it for updates.
+        buildConfigField("String", "UPDATE_REPOSITORY", "\"shlomog12/live-subs-releases\"")
 
         ndk {
             // Phones are ARM; dropping the x86 emulator libraries saves ~35 MB of ML Kit natives.
@@ -84,6 +89,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.navigation:navigation-compose:2.8.5")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")

@@ -22,7 +22,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -53,6 +53,9 @@ import com.audiocapture.subs.ui.components.LiveBadge
 import com.audiocapture.subs.ui.components.ProviderAvatar
 import com.audiocapture.subs.ui.components.SectionCard
 import com.audiocapture.subs.ui.components.StartButton
+import com.audiocapture.subs.ui.components.UpdateBanner
+import com.audiocapture.subs.update.AppUpdate
+import com.audiocapture.subs.update.UpdateState
 import com.audiocapture.subs.ui.components.providerDisplayName
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,6 +71,9 @@ fun HomeScreen(
     onOpenProvider: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenHistory: () -> Unit,
+    updateState: UpdateState,
+    onUpdate: (AppUpdate) -> Unit,
+    onGrantInstallPermission: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -80,7 +86,7 @@ fun HomeScreen(
                 },
                 actions = {
                     IconButton(onClick = onOpenAppearance) {
-                        Icon(Icons.Filled.Palette, contentDescription = stringResource(R.string.title_appearance))
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.title_appearance))
                     }
                 },
             )
@@ -95,6 +101,8 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            UpdateBanner(updateState, onUpdate, onGrantInstallPermission)
+
             LanguagePairCard(
                 source = viewModel.sourceLanguage,
                 target = viewModel.targetLanguage,
