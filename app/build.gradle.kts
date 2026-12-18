@@ -15,6 +15,11 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "0.2.0"
+
+        ndk {
+            // Phones are ARM; dropping the x86 emulator libraries saves ~35 MB of ML Kit natives.
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     signingConfigs {
@@ -29,6 +34,16 @@ android {
     }
 
     buildTypes {
+        // The APK people install is the debug build, so it is shrunk too: R8 removes the
+        // unused icon and library code (~60 MB of dex otherwise).
+        debug {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
