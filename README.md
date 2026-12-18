@@ -8,39 +8,53 @@ The first target is Hebrew → English. The language list in
 already includes Arabic, Russian, French, Spanish and German. Any language supported by
 both Whisper and ML Kit can be added with one line.
 
+## Features
+
+- **Transcription providers:** Groq, OpenAI, Google Gemini, Deepgram (real-time streaming),
+  ElevenLabs, or any OpenAI-compatible server. Each provider keeps its own key and model.
+  The model is picked from a list, with free text for others.
+  "Create key" opens the provider's key page, and "Paste" fills the key in from the clipboard.
+  "Test" checks the connection.
+- **Floating subtitles:** drag, resize, pause, change text size, minimize to a bubble.
+  The window shrinks automatically when nobody speaks and remembers its position.
+  Three styles: dark, see-through and text-only. Long-press a subtitle to copy it.
+- **Translation on the device** with ML Kit, offline after the first model download.
+- **History** of past subtitles, with copy and share.
+- **Quick Settings tile** to start or stop subtitles without opening the app.
+- **Onboarding** and plain-language permission explanations. The UI is available in Hebrew and English.
+
 ## How it works
 
 ```
-other apps' audio ──► AudioPlaybackCapture (Android 10+)
-                      │  16 kHz mono PCM, 100 ms frames
-                      ▼
-                SpeechSegmenter (energy-based voice activity detection)
-                      │  one WAV segment per phrase (≤ 8 s)
-                      ▼
-                Transcriber ── OpenAI-compatible /audio/transcriptions (Whisper)
+other apps' audio ──► AudioPlaybackCapture (Android 10+), 16 kHz mono PCM, 100 ms frames
                       │
+        ┌─────────────┴──────────────┐
+  batch providers              streaming providers (Deepgram)
+  SpeechSegmenter → one        SpeechGate → frames sent while someone
+  request per phrase           speaks; interim + final results
+        └─────────────┬──────────────┘
                       ▼
-                Translator ── Google ML Kit, on-device, offline after first download
-                      │
+                Translator ── Google ML Kit, on-device
                       ▼
-                SubtitleOverlay (TYPE_APPLICATION_OVERLAY window)
+                SubtitleOverlay  +  HistoryRepository
 ```
 
 | Package | Responsibility |
 |---|---|
-| `capture` | Foreground service, MediaProjection + `AudioRecord`, segmentation, WAV encoding |
-| `transcription` | `Transcriber` interface and the OpenAI-compatible implementation |
+| `capture` | Foreground service, MediaProjection + `AudioRecord`, segmentation, speech gate, WAV encoding |
+| `provider` | Provider catalog: endpoints, models, key pages, pricing |
+| `transcription` | `Transcriber` / `StreamingTranscriber` and one implementation per provider API |
 | `translation` | `Translator` interface and the ML Kit implementation |
 | `overlay` | The floating subtitle window |
-| `language` | Supported languages |
+| `history` | Subtitle history stored as JSON lines |
+| `tile` | Quick Settings tile |
+| `ui` | Jetpack Compose screens, theme and view model |
 | `settings` | Persisted user configuration |
 
 ## Requirements
 
 - Android 10 (API 29) or newer.
-- An API key for a Whisper-compatible transcription service:
-  - **OpenAI**: base URL `https://api.openai.com/v1`, model `whisper-1` (or `gpt-4o-transcribe`).
-  - **Groq** (faster, cheaper): base URL `https://api.groq.com/openai/v1`, model `whisper-large-v3`.
+- An API key for one of the supported transcription services. Groq has a free tier and is a good default for Hebrew.
 
 ## Installing on a phone
 
@@ -49,10 +63,9 @@ other apps' audio ──► AudioPlaybackCapture (Android 10+)
    Every push rebuilds the app and replaces this release, so the link always points to the newest build.
 2. Open the downloaded `live-subs.apk`. Allow installing from unknown sources if asked.
    Builds share one signing key, so a newer APK installs as an update over the old one.
-3. Open the app, enter an API key, choose the languages, and tap **Start subtitles**.
-4. Grant the permissions. When Android asks what to share, choose **entire screen**.
+3. Follow the short setup: pick a transcription service, create and paste a key, choose languages.
+4. Tap **Start** and grant the permissions. When Android asks what to share, choose **Entire screen**.
 5. Switch to any app that plays audio. Subtitles appear in the floating window.
-   Drag it up or down, or close it with ✕.
 
 ## Building locally
 
@@ -67,11 +80,14 @@ This needs JDK 17+ and the Android SDK (set `ANDROID_HOME` or `sdk.dir` in `loca
 - Android lets apps opt out of audio capture. Phone and VoIP calls
   (`USAGE_VOICE_COMMUNICATION`) can never be captured. Some streaming apps with DRM
   also block capture, and the window then shows no subtitles.
-- Subtitles are generated per phrase, so they appear about 1–3 seconds after the speech.
+- With batch providers, subtitles are generated per phrase and appear about 1–3 seconds after the speech. Deepgram streams and is faster.
 - The voice activity threshold is fixed. Very quiet playback may not be detected.
 
 ## Possible next steps
 
 - On-device transcription (whisper.cpp) for offline use and privacy.
-- A streaming transcription API for lower latency.
-- Adjustable font size, opacity and detection sensitivity.
+- Adjustable speech-detection sensitivity.
+
+## Licenses
+
+The Rubik font is licensed under the SIL Open Font License 1.1; see [licenses/Rubik-OFL.txt](licenses/Rubik-OFL.txt).
