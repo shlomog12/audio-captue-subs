@@ -174,7 +174,11 @@ class AudioCaptureService : Service(), SubtitleOverlay.Callbacks {
         translator: Translator,
     ) {
         val segments = Channel<ShortArray>(SEGMENT_QUEUE_SIZE, BufferOverflow.DROP_OLDEST)
-        val segmenter = SpeechSegmenter(SAMPLE_RATE)
+        val segmenter = SpeechSegmenter(
+            SAMPLE_RATE,
+            silenceToCloseMs = BATCH_SILENCE_TO_CLOSE_MS,
+            maxSegmentMs = BATCH_MAX_SEGMENT_MS,
+        )
         scope.launch(Dispatchers.IO) {
             captureLoop(mediaProjection, onPausedFrame = { segmenter.reset() }) { frame ->
                 segmenter.accept(frame)?.let { segments.trySend(it) }
@@ -448,6 +452,11 @@ class AudioCaptureService : Service(), SubtitleOverlay.Callbacks {
         const val SAMPLE_RATE = 16_000
         private const val FRAME_SAMPLES = SAMPLE_RATE / 10 // 100 ms
         private const val SEGMENT_QUEUE_SIZE = 3
+
+        // Shorter than the segmenter defaults: subtitles appear sooner, at the cost of
+        // occasionally splitting a long sentence in two.
+        private const val BATCH_SILENCE_TO_CLOSE_MS = 400
+        private const val BATCH_MAX_SEGMENT_MS = 4_000
         private const val KEEP_ALIVE_INTERVAL_MS = 8_000L
         private const val RECONNECT_DELAY_MS = 3_000L
         private const val STATUS_ERROR_DISPLAY_MS = 2_500L
