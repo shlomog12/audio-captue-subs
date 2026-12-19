@@ -107,6 +107,7 @@ fun LanguagePairCard(
             LanguageSlot(
                 label = stringResource(R.string.label_source_language),
                 language = source,
+                options = SupportedLanguages.sources,
                 onChange = onSourceChange,
                 modifier = Modifier.weight(1f),
             )
@@ -115,6 +116,7 @@ fun LanguagePairCard(
                     swapTurns += 1f
                     onSwap()
                 },
+                enabled = !source.isAuto,
                 modifier = Modifier.padding(horizontal = 8.dp),
             ) {
                 Icon(
@@ -126,17 +128,31 @@ fun LanguagePairCard(
             LanguageSlot(
                 label = stringResource(R.string.label_target_language),
                 language = target,
+                options = SupportedLanguages.all,
                 onChange = onTargetChange,
                 modifier = Modifier.weight(1f),
+            )
+        }
+        if (source.isAuto) {
+            Text(
+                stringResource(R.string.hint_auto_detect),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 10.dp),
             )
         }
     }
 }
 
 @Composable
+private fun languageName(language: Language): String =
+    if (language.isAuto) stringResource(R.string.language_auto) else language.displayName()
+
+@Composable
 private fun LanguageSlot(
     label: String,
     language: Language,
+    options: List<Language>,
     onChange: (Language) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -151,12 +167,12 @@ private fun LanguageSlot(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(language.displayName(), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Text(languageName(language), style = MaterialTheme.typography.titleLarge, maxLines = 1)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            SupportedLanguages.all.forEach { option ->
+            options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.displayName()) },
+                    text = { Text(languageName(option)) },
                     onClick = {
                         onChange(option)
                         expanded = false

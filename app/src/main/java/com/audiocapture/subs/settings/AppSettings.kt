@@ -26,7 +26,8 @@ class AppSettings(context: Context) {
         set(value) = prefs.edit().putString(KEY_SOURCE, value.code).apply()
 
     var targetLanguage: Language
-        get() = SupportedLanguages.fromCode(prefs.getString(KEY_TARGET, null)) ?: SupportedLanguages.ENGLISH
+        get() = SupportedLanguages.fromCode(prefs.getString(KEY_TARGET, null))?.takeUnless { it.isAuto }
+            ?: SupportedLanguages.ENGLISH
         set(value) = prefs.edit().putString(KEY_TARGET, value.code).apply()
 
     // endregion

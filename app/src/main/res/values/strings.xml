@@ -169,4 +169,6 @@
     <string name="update_channel_name">App updates</string>
     <string name="update_notification_title">Live Subs update available</string>
     <string name="update_notification_text">Version %1$s is ready. Tap to update.</string>
+    <string name="language_auto">Auto-detect</string>
+    <string name="hint_auto_detect">Detected from the speech itself. Works best with full sentences; a translation model downloads the first time each language is heard.</string>
 </resources>

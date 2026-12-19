@@ -20,6 +20,14 @@ class SupportedLanguagesTest {
     }
 
     @Test
+    fun `auto-detect is only offered for the spoken side`() {
+        assertEquals(SupportedLanguages.AUTO, SupportedLanguages.sources.first())
+        assertTrue(SupportedLanguages.AUTO.isAuto)
+        assertTrue(SupportedLanguages.all.none { it.isAuto })
+        assertEquals(SupportedLanguages.AUTO, SupportedLanguages.fromCode("auto"))
+    }
+
+    @Test
     fun `lookup by code finds a language`() {
         assertNotNull(SupportedLanguages.fromCode("ja"))
         assertEquals(null, SupportedLanguages.fromCode("xx"))

@@ -10,12 +10,19 @@ import java.util.Locale
  * in [SupportedLanguages] as long as both engines support it.
  */
 data class Language(val code: String) {
+    /** True for the "detect the spoken language" pseudo-language. */
+    val isAuto: Boolean get() = code == SupportedLanguages.AUTO_CODE
+
     fun displayName(locale: Locale = Locale.getDefault()): String =
         Locale.forLanguageTag(code).getDisplayLanguage(locale)
             .replaceFirstChar { it.titlecase(locale) }
 }
 
 object SupportedLanguages {
+    const val AUTO_CODE = "auto"
+
+    /** Only valid as a spoken (source) language: the transcription service works it out. */
+    val AUTO = Language(AUTO_CODE)
     val HEBREW = Language("he")
     val ENGLISH = Language("en")
 
@@ -49,5 +56,8 @@ object SupportedLanguages {
         Language("th"),
     )
 
-    fun fromCode(code: String?): Language? = all.firstOrNull { it.code == code }
+    /** Languages offered for the spoken side: auto-detect first, then every supported language. */
+    val sources: List<Language> = listOf(AUTO) + all
+
+    fun fromCode(code: String?): Language? = sources.firstOrNull { it.code == code }
 }

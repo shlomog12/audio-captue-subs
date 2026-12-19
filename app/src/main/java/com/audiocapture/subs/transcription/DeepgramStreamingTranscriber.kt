@@ -31,7 +31,7 @@ class DeepgramStreamingTranscriber(
     override fun open(language: Language, sampleRate: Int): StreamingSession {
         val httpUrl = "${baseUrl.trimEnd('/')}/listen".toHttpUrl().newBuilder()
             .addQueryParameter("model", model)
-            .addQueryParameter("language", language.code)
+            .addQueryParameter("language", if (language.isAuto) "multi" else language.code)
             .addQueryParameter("encoding", "linear16")
             .addQueryParameter("sample_rate", sampleRate.toString())
             .addQueryParameter("channels", "1")

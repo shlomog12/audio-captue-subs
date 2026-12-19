@@ -22,7 +22,7 @@ class ElevenLabsTranscriber(
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart("model_id", model)
-            .addFormDataPart("language_code", language.code)
+            .apply { if (!language.isAuto) addFormDataPart("language_code", language.code) }
             .addFormDataPart("tag_audio_events", "false")
             .addFormDataPart("file", "segment.wav", wav.toRequestBody("audio/wav".toMediaType()))
             .build()

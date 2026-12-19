@@ -87,6 +87,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun swapLanguages() {
+        if (sourceLanguage.isAuto) return
         val source = sourceLanguage
         updateSourceLanguage(targetLanguage)
         updateTargetLanguage(source)

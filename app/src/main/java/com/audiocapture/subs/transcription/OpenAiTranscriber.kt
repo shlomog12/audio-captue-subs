@@ -25,7 +25,7 @@ class OpenAiTranscriber(
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart("model", model)
-            .addFormDataPart("language", language.code)
+            .apply { if (!language.isAuto) addFormDataPart("language", language.code) }
             .addFormDataPart("response_format", "json")
             .addFormDataPart("file", "segment.wav", wav.toRequestBody("audio/wav".toMediaType()))
             .build()

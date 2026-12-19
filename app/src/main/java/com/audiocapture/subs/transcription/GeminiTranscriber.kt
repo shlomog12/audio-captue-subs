@@ -32,8 +32,12 @@ class GeminiTranscriber(
 
     companion object {
         internal fun prompt(language: Language): String {
-            val name = Locale.forLanguageTag(language.code).getDisplayLanguage(Locale.ENGLISH)
-            return "Transcribe the speech in this audio verbatim, in $name. " +
+            val spoken = if (language.isAuto) {
+                "in the language that is spoken"
+            } else {
+                "in " + Locale.forLanguageTag(language.code).getDisplayLanguage(Locale.ENGLISH)
+            }
+            return "Transcribe the speech in this audio verbatim, $spoken. " +
                 "Reply with the transcript only: no translation, labels, timestamps or commentary. " +
                 "If there is no intelligible speech, reply with nothing."
         }

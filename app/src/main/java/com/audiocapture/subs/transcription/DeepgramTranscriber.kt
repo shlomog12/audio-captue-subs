@@ -20,7 +20,10 @@ class DeepgramTranscriber(
     override suspend fun transcribe(samples: ShortArray, sampleRate: Int, language: Language): String {
         val url = "${baseUrl.trimEnd('/')}/listen".toHttpUrl().newBuilder()
             .addQueryParameter("model", model)
-            .addQueryParameter("language", language.code)
+            .apply {
+                if (language.isAuto) addQueryParameter("detect_language", "true")
+                else addQueryParameter("language", language.code)
+            }
             .addQueryParameter("smart_format", "true")
             .build()
         val request = Request.Builder()

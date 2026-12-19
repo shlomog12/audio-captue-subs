@@ -169,4 +169,6 @@
     <string name="update_channel_name">עדכוני אפליקציה</string>
     <string name="update_notification_title">יש עדכון לכתוביות חיות</string>
     <string name="update_notification_text">גרסה %1$s מוכנה. הקש לעדכון.</string>
+    <string name="language_auto">זיהוי אוטומטי</string>
+    <string name="hint_auto_detect">השפה מזוהה מתוך הדיבור עצמו. עובד הכי טוב עם משפטים שלמים; מודל תרגום יורד בפעם הראשונה שנשמעת כל שפה.</string>
 </resources>

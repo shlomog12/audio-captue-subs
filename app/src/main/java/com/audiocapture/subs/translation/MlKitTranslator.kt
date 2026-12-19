@@ -35,7 +35,10 @@ class MlKitTranslator(source: Language, target: Language) : Translator {
                 "ML Kit does not support language '${language.code}'"
             }
 
-        fun create(source: Language, target: Language): Translator =
-            if (source == target) IdentityTranslator else MlKitTranslator(source, target)
+        fun create(source: Language, target: Language): Translator = when {
+            source.isAuto -> AutoTranslator(target, MlKitLanguageDetector())
+            source == target -> IdentityTranslator
+            else -> MlKitTranslator(source, target)
+        }
     }
 }
