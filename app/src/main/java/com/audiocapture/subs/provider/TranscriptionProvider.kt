@@ -23,8 +23,8 @@ data class TranscriptionProvider(
     val models: List<ModelOption>,
     val keyUrl: String?,
     val pricingUrl: String?,
-    /** Known API key prefix, used to warn about keys pasted into the wrong provider. */
-    val keyPrefix: String?,
+    /** Known API key prefixes, used to warn about keys pasted into the wrong provider. Empty when unknown. */
+    val keyPrefixes: List<String>,
     val hasFreeTier: Boolean,
     /** True when the provider streams results while speech is still in progress. */
     val streaming: Boolean = false,
@@ -37,7 +37,7 @@ data class TranscriptionProvider(
     /** True when [key] clearly belongs to a different provider. */
     fun keyLooksWrong(key: String): Boolean {
         val trimmed = key.trim()
-        if (trimmed.isEmpty() || keyPrefix == null) return false
-        return !trimmed.startsWith(keyPrefix)
+        if (trimmed.isEmpty() || keyPrefixes.isEmpty()) return false
+        return keyPrefixes.none { trimmed.startsWith(it) }
     }
 }

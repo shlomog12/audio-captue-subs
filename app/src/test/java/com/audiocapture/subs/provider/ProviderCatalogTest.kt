@@ -35,5 +35,8 @@ class ProviderCatalogTest {
         assertFalse(ProviderCatalog.GROQ.keyLooksWrong("gsk_abc"))
         assertFalse(ProviderCatalog.GROQ.keyLooksWrong(""))
         assertFalse(ProviderCatalog.DEEPGRAM.keyLooksWrong("anything"))
+        assertFalse(ProviderCatalog.GEMINI.keyLooksWrong("AIzaSyAbc"))
+        assertFalse(ProviderCatalog.GEMINI.keyLooksWrong("AQ.Ab8Abc"))
+        assertTrue(ProviderCatalog.GEMINI.keyLooksWrong("gsk_abc"))
     }
 }

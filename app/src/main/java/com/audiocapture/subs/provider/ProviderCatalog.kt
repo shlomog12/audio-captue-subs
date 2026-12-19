@@ -15,7 +15,7 @@ object ProviderCatalog {
         ),
         keyUrl = "https://console.groq.com/keys",
         pricingUrl = "https://groq.com/pricing",
-        keyPrefix = "gsk_",
+        keyPrefixes = listOf("gsk_"),
         hasFreeTier = true,
     )
 
@@ -33,7 +33,7 @@ object ProviderCatalog {
         ),
         keyUrl = "https://platform.openai.com/api-keys",
         pricingUrl = "https://openai.com/api/pricing",
-        keyPrefix = "sk-",
+        keyPrefixes = listOf("sk-"),
         hasFreeTier = false,
     )
 
@@ -50,7 +50,7 @@ object ProviderCatalog {
         ),
         keyUrl = "https://aistudio.google.com/apikey",
         pricingUrl = "https://ai.google.dev/gemini-api/docs/pricing",
-        keyPrefix = "AIza",
+        keyPrefixes = listOf("AIza", "AQ."),
         hasFreeTier = true,
     )
 
@@ -63,7 +63,7 @@ object ProviderCatalog {
         models = listOf(ModelOption("nova-3", recommendedForHebrew = true)),
         keyUrl = "https://console.deepgram.com",
         pricingUrl = "https://deepgram.com/pricing",
-        keyPrefix = null,
+        keyPrefixes = emptyList(),
         hasFreeTier = true,
         streaming = true,
     )
@@ -80,7 +80,7 @@ object ProviderCatalog {
         ),
         keyUrl = "https://elevenlabs.io/app/settings/api-keys",
         pricingUrl = "https://elevenlabs.io/pricing",
-        keyPrefix = "sk_",
+        keyPrefixes = listOf("sk_"),
         hasFreeTier = true,
     )
 
@@ -93,7 +93,7 @@ object ProviderCatalog {
         models = emptyList(),
         keyUrl = null,
         pricingUrl = null,
-        keyPrefix = null,
+        keyPrefixes = emptyList(),
         hasFreeTier = false,
     )
 

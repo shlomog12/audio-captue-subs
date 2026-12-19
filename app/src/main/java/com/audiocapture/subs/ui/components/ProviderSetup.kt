@@ -273,7 +273,7 @@ fun ApiKeySection(
             value = apiKey,
             onValueChange = onApiKeyChange,
             label = { Text(stringResource(R.string.label_api_key)) },
-            placeholder = { provider.keyPrefix?.let { Text("$it…") } },
+            placeholder = { provider.keyPrefixes.firstOrNull()?.let { Text("$it…") } },
             leadingIcon = { Icon(Icons.Filled.Key, contentDescription = null) },
             trailingIcon = {
                 IconButton(onClick = { visible = !visible }) {
@@ -291,7 +291,7 @@ fun ApiKeySection(
             textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
             isError = provider.keyLooksWrong(apiKey),
             supportingText = if (provider.keyLooksWrong(apiKey)) {
-                { Text(stringResource(R.string.warning_key_prefix, providerDisplayName(provider), provider.keyPrefix.orEmpty())) }
+                { Text(stringResource(R.string.warning_key_prefix, providerDisplayName(provider), provider.keyPrefixes.joinToString(" / "))) }
             } else {
                 null
             },
